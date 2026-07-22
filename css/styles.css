@@ -1,0 +1,528 @@
+/* Estilos para la invitación digital de los XV años de Leyla */
+:root{
+  /* Color */
+  --espuma:        #FDFBF7;   /* blanco cálido, fondo general        */
+  --arena:         #F1E4CE;   /* arena seca, superficies             */
+  --arena-humeda:  #DCC7A6;   /* bordes, divisores                   */
+  --turquesa:      #3FA9BF;   /* rompiente, acento primario          */
+  --turquesa-claro:#9FD8DF;   /* espuma turquesa, fondos suaves      */
+  --mar:           #0E4C5C;   /* mar profundo, tinta principal       */
+  --oro:           #C09A3E;   /* estrella de mar, acento de lujo     */
+
+  /* Texto */
+  --tinta:         #12333B;   /* 13.1:1 sobre --espuma               */
+  --tinta-suave:   #4A6A72;   /* 5.4:1 sobre --espuma                */
+
+  /* Tipografía: display de alto contraste + sans humanista + utilitaria */
+  --font-display: "Didot","Bodoni MT","Playfair Display","Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --font-body:    "Avenir Next","Avenir","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-label:   var(--font-body);
+
+  /* Escala tipográfica fluida (min → max) */
+  --fs-xxl: clamp(3.4rem, 14vw, 8.5rem);
+  --fs-xl:  clamp(2.1rem, 6.5vw, 4rem);
+  --fs-lg:  clamp(1.5rem, 4vw, 2.2rem);
+  --fs-md:  clamp(1.02rem, 2.4vw, 1.18rem);
+  --fs-sm:  .92rem;
+  --fs-xs:  .74rem;
+
+  /* Ritmo vertical y contenedores */
+  --espacio:   clamp(3.5rem, 9vw, 7.5rem);
+  --ancho:     min(100% - 2.5rem, 68rem);
+  --ancho-txt: min(100% - 2.5rem, 40rem);
+
+  /* Formas y sombras (suaves, como piedra pulida por el mar) */
+  --radio:    18px;
+  --radio-sm: 10px;
+  --sombra:   0 1px 2px rgba(14,76,92,.05), 0 12px 34px -14px rgba(14,76,92,.28);
+  --sombra-alta: 0 2px 4px rgba(14,76,92,.06), 0 26px 60px -20px rgba(14,76,92,.38);
+
+  /* Motion */
+  --ease: cubic-bezier(.22,.61,.36,1);
+
+  /* Variables dinámicas escritas por JS */
+  --marea: 0;      /* 0 → 1 : progreso de scroll = altura de la marea */
+  --parallax: 0;   /* px de desplazamiento del héroe                  */
+}
+
+/* --------------------------------------------------------------------------
+   2. RESET mínimo
+   -------------------------------------------------------------------------- */
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+body,h1,h2,h3,p,figure,ul,ol,dl,dd,blockquote{ margin:0; }
+ul[class],ol[class]{ list-style:none; padding:0; }
+img,svg{ display:block; max-width:100%; }
+button,input,select,textarea{ font:inherit; color:inherit; }
+button{ background:none; border:0; cursor:pointer; }
+a{ color:inherit; }
+
+/* --------------------------------------------------------------------------
+   3. BASE
+   El fondo simula la vertical de la playa: cielo → agua → arena.
+   -------------------------------------------------------------------------- */
+body{
+  font-family:var(--font-body);
+  font-size:var(--fs-md);
+  line-height:1.65;
+  color:var(--tinta);
+  background:var(--espuma);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+h1,h2,h3,.display{
+  font-family:var(--font-display);
+  font-weight:400;
+  line-height:1.02;
+  letter-spacing:-.015em;
+}
+
+/* Etiqueta utilitaria: versalitas espaciadas, marca cada sección */
+.eyebrow{
+  font-family:var(--font-label);
+  font-size:var(--fs-xs);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.34em;
+  color:var(--turquesa);
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  justify-content:center;
+}
+.eyebrow::before,.eyebrow::after{
+  content:""; height:1px; width:clamp(1.5rem,7vw,4rem);
+  background:linear-gradient(90deg,transparent,var(--arena-humeda));
+}
+.eyebrow::after{ background:linear-gradient(270deg,transparent,var(--arena-humeda)); }
+
+/* --------------------------------------------------------------------------
+   4. UTILIDADES
+   -------------------------------------------------------------------------- */
+.contenedor{ width:var(--ancho); margin-inline:auto; }
+.centrado{ text-align:center; }
+.texto-medida{ width:var(--ancho-txt); margin-inline:auto; }
+
+/* Contenido solo para lectores de pantalla */
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* Salto de navegación por teclado */
+.skip-link{
+  position:absolute; top:.5rem; left:.5rem; z-index:999;
+  background:var(--mar); color:var(--espuma);
+  padding:.7rem 1.1rem; border-radius:var(--radio-sm);
+  transform:translateY(-160%); transition:transform .2s var(--ease);
+}
+.skip-link:focus{ transform:translateY(0); }
+
+/* Foco visible y consistente en toda la pieza */
+:focus-visible{ outline:3px solid var(--turquesa); outline-offset:3px; border-radius:4px; }
+
+/* --------------------------------------------------------------------------
+   5. ELEMENTO FIRMA · LA MAREA
+   Una franja de agua fija al pie que SUBE conforme se avanza en la lectura:
+   al llegar a la confirmación, la marea está alta. Es el hilo conductor.
+   -------------------------------------------------------------------------- */
+.marea{
+  position:fixed; inset:auto 0 0 0; z-index:0;
+  height:calc(6vh + var(--marea) * 16vh);
+  pointer-events:none;
+  transition:height .12s linear;
+}
+.marea__agua{
+  position:absolute; inset:0;
+  background:linear-gradient(180deg,
+    rgba(159,216,223,.55) 0%,
+    rgba(63,169,191,.65) 45%,
+    rgba(14,76,92,.55) 100%);
+}
+.marea__ola{
+  position:absolute; left:0; bottom:100%; width:200%; height:38px;
+  fill:rgba(159,216,223,.55);
+  animation:deriva 14s linear infinite;
+}
+.marea__ola--b{
+  fill:rgba(253,251,247,.5); height:26px; bottom:calc(100% - 10px);
+  animation-duration:9s; animation-direction:reverse;
+}
+@keyframes deriva{ from{ transform:translate3d(0,0,0);} to{ transform:translate3d(-50%,0,0);} }
+
+/* Todo el contenido navega por encima de la marea */
+.lienzo{ position:relative; z-index:1; }
+
+/* --------------------------------------------------------------------------
+   6. NAVEGACIÓN · puntos laterales (indicador de progreso por secciones)
+   -------------------------------------------------------------------------- */
+.nav-puntos{
+  position:fixed; right:.9rem; top:50%; transform:translateY(-50%);
+  z-index:60; display:grid; gap:.85rem;
+}
+.nav-puntos__enlace{
+  display:grid; place-items:center;
+  width:26px; height:26px; border-radius:50%;
+  text-decoration:none;
+}
+.nav-puntos__punto{
+  width:8px; height:8px; border-radius:50%;
+  background:var(--arena-humeda);
+  box-shadow:0 0 0 1px rgba(253,251,247,.9);
+  transition:transform .35s var(--ease), background-color .35s var(--ease);
+}
+.nav-puntos__enlace:hover .nav-puntos__punto{ transform:scale(1.45); background:var(--turquesa); }
+.nav-puntos__enlace[aria-current="true"] .nav-puntos__punto{
+  background:var(--mar); transform:scale(1.85);
+}
+/* Etiqueta emergente del punto (solo apuntador fino) */
+.nav-puntos__texto{
+  position:absolute; right:130%; white-space:nowrap;
+  font-size:var(--fs-xs); letter-spacing:.16em; text-transform:uppercase;
+  background:var(--mar); color:var(--espuma);
+  padding:.3rem .6rem; border-radius:6px;
+  opacity:0; transform:translateX(6px); pointer-events:none;
+  transition:opacity .25s var(--ease), transform .25s var(--ease);
+}
+.nav-puntos__enlace:hover .nav-puntos__texto,
+.nav-puntos__enlace:focus-visible .nav-puntos__texto{ opacity:1; transform:translateX(0); }
+
+/* --------------------------------------------------------------------------
+   7. SECCIONES
+   -------------------------------------------------------------------------- */
+.seccion{ padding-block:var(--espacio); position:relative; }
+.seccion--arena{ background:linear-gradient(180deg,var(--espuma),var(--arena) 55%,var(--espuma)); }
+.seccion__titulo{ font-size:var(--fs-xl); margin-block:.6rem 1rem; }
+.seccion__intro{ color:var(--tinta-suave); }
+
+/* ---- 7.1 HÉROE con parallax de 4 capas -------------------------------- */
+.heroe{
+  position:relative; min-height:100svh;
+  display:grid; place-items:center;
+  overflow:hidden; isolation:isolate;
+  text-align:center; padding:6rem 1.25rem 8rem;
+}
+.heroe__capa{ position:absolute; inset:-8% 0 auto; z-index:-1; will-change:transform; }
+.heroe__cielo{
+  inset:0;
+  background:linear-gradient(180deg,#EAF6F7 0%,#CDEAEC 38%,#9FD8DF 62%,#F1E4CE 100%);
+}
+.heroe__sol{
+  top:14%; left:50%; width:min(46vw,320px); aspect-ratio:1; margin-left:-23vw;
+  background:radial-gradient(circle,rgba(255,246,224,.95),rgba(255,246,224,0) 68%);
+  border-radius:50%;
+}
+.heroe__mar{ bottom:26%; top:auto; height:34vh; fill:var(--turquesa); opacity:.75; }
+.heroe__espuma{ bottom:18%; top:auto; height:22vh; fill:var(--espuma); opacity:.9; }
+.heroe__arena{
+  bottom:0; top:auto; height:26vh;
+  background:linear-gradient(180deg,var(--arena) 0%,var(--arena-humeda) 100%);
+}
+
+.heroe__contenido{ position:relative; z-index:2; }
+.heroe__saludo{
+  font-family:var(--font-label); font-size:var(--fs-xs);
+  text-transform:uppercase; letter-spacing:.42em; color:var(--mar);
+}
+.heroe__nombre{
+  font-size:var(--fs-xxl); color:var(--mar);
+  letter-spacing:-.03em; margin-block:.15em .05em;
+}
+/* Riesgo estético controlado: el "XV" se cruza con el nombre como una ola
+   que rompe sobre la orilla — es el remate visual de la portada. */
+.heroe__xv{
+  display:block; font-family:var(--font-display);
+  font-size:clamp(5rem,26vw,15rem); line-height:.8;
+  color:var(--espuma);
+  text-shadow:0 6px 26px rgba(14,76,92,.22);
+  margin-top:-.42em; margin-bottom:-.08em;
+  mix-blend-mode:normal;
+}
+.heroe__datos{
+  font-family:var(--font-label); font-size:var(--fs-sm);
+  text-transform:uppercase; letter-spacing:.26em; color:var(--mar);
+  display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem 1rem;
+  margin-top:1.6rem;
+}
+.heroe__datos span{ display:inline-flex; align-items:center; gap:1rem; }
+.heroe__datos span:not(:last-child)::after{ content:"·"; color:var(--turquesa); }
+
+/* Flecha de avance */
+.bajar{
+  position:absolute; bottom:2.2rem; left:50%; transform:translateX(-50%);
+  z-index:3; display:grid; justify-items:center; gap:.5rem;
+  font-size:var(--fs-xs); letter-spacing:.3em; text-transform:uppercase;
+  color:var(--mar); text-decoration:none;
+}
+.bajar__flecha{
+  width:38px; height:38px; border-radius:50%;
+  border:1px solid var(--mar); display:grid; place-items:center;
+  animation:flotar 2.6s var(--ease) infinite;
+}
+@keyframes flotar{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(7px);} }
+
+/* ---- 7.2 CINTA HORIZONTAL (scroll effect en eje X) --------------------- */
+.cinta{
+  overflow:hidden; padding-block:1.1rem;
+  background:var(--mar); color:var(--arena);
+  border-block:1px solid rgba(253,251,247,.14);
+}
+.cinta__pista{
+  display:flex; gap:2.5rem; width:max-content;
+  font-family:var(--font-display); font-size:clamp(1.1rem,3.4vw,1.7rem);
+  letter-spacing:.06em; white-space:nowrap;
+  will-change:transform;
+}
+.cinta__pista span::after{ content:"·"; margin-left:2.5rem; color:var(--turquesa); }
+
+/* ---- 7.3 CUENTA REGRESIVA --------------------------------------------- */
+.conteo{
+  display:grid; grid-template-columns:repeat(2,1fr); gap:.8rem;
+  margin-top:2.5rem;
+}
+.conteo__caja{
+  background:var(--espuma); border:1px solid var(--arena-humeda);
+  border-radius:var(--radio); padding:1.4rem .6rem 1.1rem;
+  box-shadow:var(--sombra);
+}
+.conteo__cifra{
+  font-family:var(--font-display); font-size:clamp(2.4rem,9vw,3.6rem);
+  line-height:1; color:var(--mar); font-variant-numeric:tabular-nums;
+}
+.conteo__etiqueta{
+  font-size:var(--fs-xs); text-transform:uppercase; letter-spacing:.24em;
+  color:var(--tinta-suave); margin-top:.5rem;
+}
+
+/* ---- 7.4 ITINERARIO (secuencia real: el orden sí informa) -------------- */
+.itinerario{ margin-top:3rem; display:grid; gap:0; }
+.hito{
+  display:grid; grid-template-columns:5.5rem 1fr; gap:1.2rem;
+  padding-block:1.6rem; position:relative;
+  border-top:1px solid var(--arena-humeda);
+}
+.hito:last-child{ border-bottom:1px solid var(--arena-humeda); }
+.hito__hora{
+  font-family:var(--font-display); font-size:1.5rem; color:var(--turquesa);
+  font-variant-numeric:tabular-nums; padding-top:.15rem;
+}
+.hito__titulo{ font-size:var(--fs-lg); }
+.hito__nota{ color:var(--tinta-suave); font-size:var(--fs-sm); margin-top:.3rem; }
+
+/* ---- 7.5 TARJETAS DE LUGAR -------------------------------------------- */
+.lugares{ 
+  display:grid; 
+  place-items:center;
+  /* justify-items: center; */
+  gap:1.5rem; 
+  margin-top:2.5rem; 
+}
+.lugar{
+  background:var(--espuma); 
+  border:1px solid var(--arena-humeda);
+  border-radius:var(--radio); 
+  padding:2rem 1.6rem;
+  box-shadow:var(--sombra); 
+  text-align:center;
+  transition:transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.lugar:hover{ 
+  transform:translateY(-6px); 
+  box-shadow:var(--sombra-alta); 
+}
+.lugar__icono{ margin-inline:auto; color:var(--turquesa); }
+.lugar__tipo{
+  font-size:var(--fs-xs); 
+  text-transform:uppercase; 
+  letter-spacing:.28em;
+  color:var(--turquesa); 
+  margin-top:1rem;
+}
+.lugar__nombre{ font-size:var(--fs-lg); margin-block:.4rem .5rem; }
+.lugar__dir{ color:var(--tinta-suave); font-size:var(--fs-sm); }
+
+/* Botones */
+.boton{
+  display:inline-flex; align-items:center; justify-content:center; gap:.6rem;
+  padding:.95rem 1.9rem; border-radius:999px;
+  font-family:var(--font-label); font-size:var(--fs-sm); font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase; text-decoration:none;
+  border:1px solid var(--mar); color:var(--mar); background:transparent;
+  transition:background-color .3s var(--ease), color .3s var(--ease), transform .3s var(--ease);
+}
+.boton:hover{ background:var(--mar); color:var(--espuma); transform:translateY(-2px); }
+.boton--solido{ background:var(--mar); color:var(--espuma); }
+.boton--solido:hover{ background:var(--turquesa); border-color:var(--turquesa); color:var(--mar); }
+.boton--bloque{ width:100%; }
+.lugar .boton{ margin-top:1.4rem; }
+
+/* ---- 7.6 GALERÍA / CARRUSEL ------------------------------------------- */
+.carrusel{ position:relative; margin-top:2.5rem; }
+.carrusel__ventana{ overflow:hidden; border-radius:var(--radio); background:var(--arena); }
+.carrusel__pista{
+  display:flex; will-change:transform;
+  transition:transform .7s var(--ease);
+}
+.carrusel__lamina{ flex:0 0 100%; position:relative; }
+.carrusel__lamina img{
+  width:100%; height:clamp(20rem,62vw,30rem); object-fit:cover;
+}
+.carrusel__pie{
+  position:absolute; inset:auto 0 0 0;
+  padding:3.5rem 1.4rem 1.2rem;
+  background:linear-gradient(180deg,transparent,rgba(14,76,92,.86));
+  color:var(--espuma); text-align:left;
+}
+.carrusel__pie strong{ font-family:var(--font-display); font-size:1.35rem; font-weight:400; display:block; }
+.carrusel__pie span{ font-size:var(--fs-sm); opacity:.85; }
+
+/* Flechas de navegación */
+.carrusel__flecha{
+  position:absolute; top:50%; transform:translateY(-50%); z-index:3;
+  width:46px; height:46px; border-radius:50%;
+  background:rgba(253,251,247,.92); color:var(--mar);
+  display:grid; place-items:center;
+  box-shadow:var(--sombra);
+  transition:background-color .3s var(--ease), transform .3s var(--ease);
+}
+.carrusel__flecha:hover{ background:var(--mar); color:var(--espuma); }
+.carrusel__flecha--prev{ left:.7rem; }
+.carrusel__flecha--next{ right:.7rem; }
+.carrusel__flecha:hover{ transform:translateY(-50%) scale(1.06); }
+
+/* Puntos indicadores */
+.carrusel__puntos{ display:flex; justify-content:center; gap:.6rem; margin-top:1.2rem; }
+.carrusel__punto{
+  width:9px; height:9px; border-radius:50%;
+  background:var(--arena-humeda); padding:0;
+  transition:width .35s var(--ease), background-color .35s var(--ease);
+}
+.carrusel__punto[aria-selected="true"]{ width:30px; border-radius:999px; background:var(--mar); }
+
+/* ---- 7.7 CÓDIGO DE VESTIMENTA ----------------------------------------- */
+.paleta{ display:flex; flex-wrap:wrap; justify-content:center; gap:1.4rem; margin-top:2.2rem; }
+.paleta__muestra{ display:grid; justify-items:center; gap:.6rem; }
+.paleta__disco{
+  width:58px; height:58px; border-radius:50%;
+  box-shadow:inset 0 -6px 14px rgba(14,76,92,.14), var(--sombra);
+}
+.paleta__nombre{
+  font-size:var(--fs-xs); text-transform:uppercase; letter-spacing:.18em;
+  color:var(--tinta-suave);
+}
+.aviso{
+  margin-top:2.4rem; padding:1.3rem 1.5rem;
+  border-left:3px solid var(--turquesa); background:rgba(159,216,223,.22);
+  border-radius:0 var(--radio-sm) var(--radio-sm) 0;
+  font-size:var(--fs-sm); color:var(--tinta);
+}
+
+/* ---- 7.8 FORMULARIO DE CONFIRMACIÓN ----------------------------------- */
+.rsvp{
+  background:var(--mar); color:var(--arena);
+  border-radius:var(--radio); padding:clamp(1.8rem,5vw,3rem);
+  box-shadow:var(--sombra-alta); margin-top:2.5rem; text-align:left;
+}
+.rsvp .eyebrow{ color:var(--turquesa-claro); }
+.rsvp .eyebrow::before,.rsvp .eyebrow::after{ background:rgba(253,251,247,.3); }
+.rsvp__titulo{ color:var(--espuma); font-size:var(--fs-xl); margin-block:.5rem 1.6rem; text-align:center; }
+.campo{ margin-bottom:1.3rem; }
+.campo__etiqueta{
+  display:block; font-size:var(--fs-xs); text-transform:uppercase;
+  letter-spacing:.2em; margin-bottom:.5rem; color:var(--turquesa-claro);
+}
+.campo__control{
+  width:100%; padding:.9rem 1rem;
+  background:rgba(253,251,247,.06); color:var(--espuma);
+  border:1px solid rgba(253,251,247,.28); border-radius:var(--radio-sm);
+  transition:border-color .25s var(--ease), background-color .25s var(--ease);
+}
+.campo__control::placeholder{ color:rgba(253,251,247,.45); }
+.campo__control:focus{ background:rgba(253,251,247,.12); border-color:var(--turquesa-claro); }
+select.campo__control{ appearance:none; background-image:none; }
+select.campo__control option{ color:var(--tinta); background:var(--espuma); }
+.campo__error{
+  display:block; min-height:1.2em; margin-top:.4rem;
+  font-size:var(--fs-xs); color:#FFC9B8; letter-spacing:.04em;
+}
+.campo__control[aria-invalid="true"]{ border-color:#FFC9B8; }
+.rsvp .boton{ border-color:var(--turquesa-claro); color:var(--mar); background:var(--turquesa-claro); }
+.rsvp .boton:hover{ background:var(--espuma); border-color:var(--espuma); }
+.rsvp__estado{ margin-top:1rem; font-size:var(--fs-sm); text-align:center; min-height:1.5em; }
+
+/* ---- 7.9 PIE --------------------------------------------------------- */
+.pie{
+  padding-block:var(--espacio) calc(var(--espacio) / 1.5);
+  text-align:center; color:var(--tinta-suave); font-size:var(--fs-sm);
+}
+.pie__nombre{ font-family:var(--font-display); font-size:var(--fs-lg); color:var(--mar); }
+.subir{
+  display:inline-grid; place-items:center; gap:.4rem;
+  margin-top:2rem; text-decoration:none; color:var(--mar);
+  font-size:var(--fs-xs); text-transform:uppercase; letter-spacing:.24em;
+}
+.subir__flecha{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--arena-humeda);
+  display:grid; place-items:center; transition:transform .3s var(--ease);
+}
+.subir:hover .subir__flecha{ transform:translateY(-4px); }
+
+/* --------------------------------------------------------------------------
+   8. REVELADO POR SCROLL (eje Y)
+   Sin JS el contenido es visible: la clase .js la agrega el script.
+   -------------------------------------------------------------------------- */
+.js .revelar{
+  opacity:0; transform:translateY(26px);
+  transition:opacity .9s var(--ease), transform .9s var(--ease);
+  transition-delay:var(--retraso,0ms);
+}
+.js .revelar.visible{ opacity:1; transform:none; }
+
+/* --------------------------------------------------------------------------
+   9. RESPONSIVE (mobile-first → tablet → desktop)
+   -------------------------------------------------------------------------- */
+@media (min-width:600px){
+  .conteo{ grid-template-columns:repeat(4,1fr); gap:1rem; }
+  .hito{ grid-template-columns:7rem 1fr; }
+}
+@media (min-width:820px){
+  .lugares{
+    grid-template: auto-fit;
+    /* place-items:normal; */
+    /* grid-template-columns:1fr 1fr;  */
+    gap:2rem; 
+  }
+  .carrusel__lamina img{ height:32rem; }
+  .rsvp__fila{ display:grid; grid-template-columns:1fr 1fr; gap:0 1.3rem; }
+}
+@media (max-width:520px){
+  .nav-puntos{ right:.45rem; gap:.6rem; }
+  .nav-puntos__enlace{ width:20px; height:20px; }
+}
+/* Apuntador grueso (táctil): sin efectos hover que se queden "pegados" */
+@media (hover:none){
+  .lugar:hover{ transform:none; box-shadow:var(--sombra); }
+}
+
+/* --------------------------------------------------------------------------
+   10. PREFERENCIA DE MOVIMIENTO REDUCIDO (WCAG 2.3.3)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{
+    animation-duration:.001ms !important; animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+  .js .revelar{ opacity:1; transform:none; }
+  .marea{ height:6vh; }
+}
+
+/* --------------------------------------------------------------------------
+   11. IMPRESIÓN (algunas familias imprimen la invitación)
+   -------------------------------------------------------------------------- */
+@media print{
+  .nav-puntos,.marea,.carrusel__flecha,.carrusel__puntos,.bajar,.subir,.rsvp{ display:none !important; }
+  body{ background:#fff; }
+  .seccion{ padding-block:1.5rem; break-inside:avoid; }
+}
