@@ -232,11 +232,14 @@ h1,h2,h3,.display{
 /* Riesgo estético controlado: el "XV" se cruza con el nombre como una ola
    que rompe sobre la orilla — es el remate visual de la portada. */
 .heroe__xv{
-  display:block; font-family:var(--font-display);
-  font-size:clamp(5rem,26vw,15rem); line-height:.8;
+  display:block; 
+  font-family:var(--font-display);
+  font-size:clamp(5rem,26vw,15rem); 
+  line-height:.8;
   color:var(--espuma);
   text-shadow:0 6px 26px rgba(14,76,92,.22);
-  margin-top:-.42em; margin-bottom:-.08em;
+  margin-top:-.20em; 
+  margin-bottom:-.08em;
   mix-blend-mode:normal;
 }
 .heroe__datos{
